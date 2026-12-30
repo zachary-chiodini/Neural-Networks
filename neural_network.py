@@ -40,7 +40,7 @@ class PerceptronLayer:
                 input_matrix, self.error_gradient(model_output, expected_output), rate)
             model_output = self.output(input_matrix)
 
-    def output(self, input_matrix: ndarray) -> float64:
+    def output(self, input_matrix: ndarray) -> ndarray:
         """
         Args:
             input_matrix: NumPy array with 1.0 column prepended to account for biases
