@@ -1,8 +1,32 @@
+from abc import ABC, abstractmethod
+
 from numpy import exp, float64, mean, multiply, ndarray, sqrt, square
 from numpy.random import randn
 
 
-class PerceptronLayer:
+class Module(ABC):
+
+    @staticmethod
+    def error(x: ndarray, y: ndarray) -> float64:
+        """Mean Squared Error"""
+        return mean(square(x - y))
+
+    @staticmethod
+    def error_gradient(x: ndarray, y: ndarray) -> ndarray:
+        """Gradient of Mean Squared Error with Respect to y"""
+        return 2 * (x - y) / len(x)
+
+    @abstractmethod
+    def output(self, input_matrix: ndarray) -> ndarray:
+        pass
+
+    @abstractmethod
+    def learn(self, input_matrix: ndarray, expected_output: ndarray, rate: float64,
+              tolerance: float) -> None:
+        pass
+
+
+class PerceptronLayer(Module):
 
     def __init__(self, inputs: int, outputs: int):
         """
@@ -20,16 +44,6 @@ class PerceptronLayer:
     def derivative(x: float64) -> float64:
         """Derivative of The Standard Logistic Function"""
         return exp(-x) / square(1.0 + exp(-x))
-
-    @staticmethod
-    def error(x: ndarray, y: ndarray) -> float64:
-        """Mean Squared Error"""
-        return mean(square(x - y))
-
-    @staticmethod
-    def error_gradient(x: ndarray, y: ndarray) -> ndarray:
-        """Gradient of Mean Squared Error with Respect to y"""
-        return 2 * (x - y) / len(x)
 
     def learn(self, input_matrix: ndarray, expected_output: ndarray,
               rate: float64 = 1.0, tolerance: float = 0.01) -> None:
