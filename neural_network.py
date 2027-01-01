@@ -15,7 +15,7 @@ class Module:
     @staticmethod
     def error_gradient(x: ndarray, y: ndarray) -> ndarray:
         """Gradient of Mean Squared Error with Respect to y"""
-        return 2 * (x - y) / len(x)
+        return 2 * (x - y) / y.size
 
 
 class PerceptronLayer(Module):
