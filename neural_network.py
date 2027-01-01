@@ -27,7 +27,8 @@ class Module:
 
 class PerceptronLayer(Module):
 
-    def __init__(self, inputs: int, outputs: int):
+    def __init__(self, inputs: int, outputs: int, next: PerceptronLayer | None = None,
+                 prev: PerceptronLayer | None = None):
         """
         Args:
             inputs: Number of inputs, including bias
