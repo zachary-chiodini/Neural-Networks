@@ -47,7 +47,7 @@ class PerceptronLayer(Module):
             input_matrix: NumPy array with 1.0 column prepended to account for biases
         """
         self.forward_propagate(input_matrix)
-        while self.error(self.output, expected_output) > tolerance:
+        while self.error(expected_output, self.output) > tolerance:
             error_gradient = self.error_gradient(expected_output, self.output)
             self.adjust_weights(input_matrix, error_gradient, rate)
             self.forward_propagate(input_matrix)
@@ -103,7 +103,7 @@ class FeedForwardMultiLayerPerceptron(Module):
         """
         self.layers[0].prev = SimpleNamespace(output=input_matrix)
         model_output = self.forward_propagate(input_matrix)
-        while self.error(model_output, expected_output) > tolerance:
+        while self.error(expected_output, model_output) > tolerance:
             upstream_error = self.error_gradient(expected_output, model_output)
             for layer in reversed(self.layers):
                 upstream_error = layer.adjust_weights(
