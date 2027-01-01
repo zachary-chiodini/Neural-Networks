@@ -48,7 +48,7 @@ class PerceptronLayer(Module):
         """
         self.forward_propagate(input_matrix)
         while self.error(self.output, expected_output) > tolerance:
-            error_gradient = self.error_gradient(self.output, expected_output)
+            error_gradient = self.error_gradient(expected_output, self.output)
             self.adjust_weights(input_matrix, error_gradient, rate)
             self.forward_propagate(input_matrix)
 
@@ -63,11 +63,13 @@ class PerceptronLayer(Module):
     def adjust_weights(self, input_matrix: ndarray, error_gradient: ndarray,
                        learning_rate: float64) -> ndarray:
         """Adjust The Weights of The Perceptron Layer"""
-        local_gradient = multiply(self.activation_derivative(
-            input_matrix @ self.weights), error_gradient)
-        weight_gradient = input_matrix.transpose() @ local_gradient
+        activation_derivative_matrix = self.activation_derivative(
+            input_matrix @ self.weights)
+        local_error_gradient = multiply(activation_derivative_matrix, error_gradient)
+        upstream_error_gradient = local_error_gradient @ self.weights.transpose()
+        weight_gradient = input_matrix.transpose() @ local_error_gradient
         self.weights -= learning_rate * weight_gradient
-        return local_gradient
+        return upstream_error_gradient
 
 
 class FeedForwardMultiLayerPerceptron(Module):
@@ -102,9 +104,8 @@ class FeedForwardMultiLayerPerceptron(Module):
         self.layers[0].prev = SimpleNamespace(output=input_matrix)
         model_output = self.forward_propagate(input_matrix)
         while self.error(model_output, expected_output) > tolerance:
-            upstream_error = self.error_gradient(model_output, expected_output)
+            upstream_error = self.error_gradient(expected_output, model_output)
             for layer in reversed(self.layers):
-                local_gradient = layer.adjust_weights(
+                upstream_error = layer.adjust_weights(
                     layer.prev.output, upstream_error, rate)
-                upstream_error = local_gradient @ layer.weights.transpose()
             model_output = self.forward_propagate(input_matrix)
